@@ -3,7 +3,8 @@
 set -e
 
 remove_path_if_exists() {
-    if [ -e "$1" ]; then
+    # -L too: a dangling symlink fails -e, and `ln -s` onto it would then abort the script
+    if [ -e "$1" ] || [ -L "$1" ]; then
         rm -rf "$1"
     fi
 }
@@ -55,7 +56,7 @@ install_dependencies() {
     # Apps & dev tools
     yay -S --needed --noconfirm claude-code visual-studio-code-bin zed neovim vim nano google-chrome brave-nightly-bin \
         discord lmstudio-bin localsend-bin antigravity-cli anydesk-legacy-bin virtualbox-bin yazi htop mise \
-        sdkman-bin appimagelauncher raddebugger qml-lsp-git cava wget openssh lldb
+        sdkman-bin appimagelauncher raddebugger qml-lsp-git cava wget openssh lldb mission-center cmake ninja
 
     # Java / Android
     yay -S --needed --noconfirm jdk21-openjdk openjdk21-doc jdk25-openjdk openjdk25-doc gradle \
@@ -86,15 +87,15 @@ install_dependencies() {
 }
 
 setup_sddm() {
-    sudo git clone -b master --depth 1 https://github.com/keyitdev/sddm-astronaut-theme.git /usr/share/sddm/themes/sddm-astronaut-theme
+    # Skip the clone on re-runs (cloning into an existing dir fails and aborts the script)
+    if [ ! -d /usr/share/sddm/themes/sddm-astronaut-theme ]; then
+        sudo git clone -b master --depth 1 https://github.com/keyitdev/sddm-astronaut-theme.git /usr/share/sddm/themes/sddm-astronaut-theme
+    fi
     sudo mkdir -p /etc/sddm.conf.d
 
-    sudo cp -r /usr/lib/sddm/sddm.conf.d/default.conf /etc/sddm.conf.d/
     sudo cp -r /usr/share/sddm/themes/sddm-astronaut-theme/Fonts/* /usr/share/fonts/
-    echo "[Theme]
-    Current=sddm-astronaut-theme" | sudo tee /etc/sddm.conf.d/default.conf
-    echo "[General]
-    InputMethod=qtvirtualkeyboard" | sudo tee /etc/sddm.conf.d/virtualkbd.conf
+    printf '[Theme]\nCurrent=sddm-astronaut-theme\n' | sudo tee /etc/sddm.conf.d/default.conf >/dev/null
+    printf '[General]\nInputMethod=qtvirtualkeyboard\n' | sudo tee /etc/sddm.conf.d/virtualkbd.conf >/dev/null
 
     sudo cp ./wallpaper/videos/Nier-4K.mp4 /usr/share/sddm/themes/sddm-astronaut-theme/Backgrounds/
     sudo cp ./sddm-theme/custom.conf /usr/share/sddm/themes/sddm-astronaut-theme/Themes/
@@ -123,6 +124,9 @@ link_dots() {
     remove_path_if_exists "$HOME/.p10k.zsh"
     remove_path_if_exists "$HOME/.zshenv"
     remove_path_if_exists "$HOME/.bash_profile"
+    remove_path_if_exists "$HOME/.xinitrc"
+    remove_path_if_exists "$HOME/.xprofile"
+    remove_path_if_exists "$HOME/.Xdefaults"
 
     link_path "$HOME/dotfiles/.p10k.zsh" "$HOME/.p10k.zsh"
     link_path "$HOME/dotfiles/.zshenv" "$HOME/.zshenv"
@@ -143,7 +147,12 @@ link_dots() {
     link_path "$HOME/dotfiles/.clang-format" "$HOME"/.clang-format
     link_path "$HOME/dotfiles/.fehbg" "$HOME"/.fehbg
     link_path "$HOME/dotfiles/.clangd" "$HOME/.clangd"
+    # X session files (i3 / X sessions only; Hyprland ignores them)
+    link_path "$HOME/dotfiles/.xinitrc" "$HOME/.xinitrc"
+    link_path "$HOME/dotfiles/.xprofile" "$HOME/.xprofile"
+    link_path "$HOME/dotfiles/.Xdefaults" "$HOME/.Xdefaults"
 
+    mkdir -p "$HOME/.config"
     for i in $(/bin/ls -a "$HOME"/dotfiles/config | tail -n +3); do
         remove_path_if_exists "$HOME/.config/${i}"
         link_path "${HOME}/dotfiles/config/${i}" "$HOME/.config/$i"
@@ -168,11 +177,23 @@ setup_system() {
     sudo install -Dm644 "$HOME/dotfiles/system/etc/zram-generator.conf" /etc/systemd/zram-generator.conf
 
     sudo systemctl enable sddm.service NetworkManager.service bluetooth.service \
-        sshd.service cups.service lm_sensors.service
+        sshd.service cups.service lm_sensors.service systemd-timesyncd.service
 
     # VirtualBox USB passthrough needs vboxusers
     getent group vboxusers >/dev/null && sudo usermod -aG vboxusers "$USER"
     systemctl --user enable xdg-user-dirs.service || true
+    systemctl --user enable appimagelauncherd.service || true
+}
+
+# stylus-cast (own repo): S-Pen tablet server. `make install` builds it, installs the
+# user service + autostart entry and the uinput udev rule (asks for sudo itself).
+setup_stylus_cast() {
+    local dir="$HOME/Projects/stylus-cast"
+    if [ ! -d "$dir/.git" ]; then
+        mkdir -p "$HOME/Projects"
+        git clone https://github.com/juderozario08/stylus-cast.git "$dir" || return 0
+    fi
+    make -C "$dir" install || echo "stylus-cast install failed; run 'make -C $dir install' manually." >&2
 }
 
 # caelestia-doctor: detects AUR packages broken by repo upgrades (soname bumps, Qt bumps)
@@ -188,7 +209,9 @@ setup_caelestia_doctor() {
         "$HOME"/dotfiles/system/pkg-patches/*.sh
 }
 
+# Rofi themes + the fonts the rofi launcher/powermenu/clipboard scripts (bound in Hyprland and i3) need
 setup_rofi() {
+    sudo mkdir -p /usr/share/rofi/themes
     sudo cp "$HOME"/.config/rofi/colors/tokyonight.rasi /usr/share/rofi/themes/
     sudo cp "$HOME"/.config/rofi/colors/catppuccin.rasi /usr/share/rofi/themes/
     sudo cp "$HOME"/.config/rofi/colors/cyberpunk.rasi /usr/share/rofi/themes/
@@ -203,18 +226,19 @@ install_dependencies
 link_dots
 setup_sddm
 setup_system
+setup_rofi
 setup_caelestia_doctor
+setup_stylus_cast
 
 sudo pacman -Syu --noconfirm && yay -Syu --noconfirm
 
 # Rebuild any Caelestia AUR packages the upgrade above may have broken
 caelestia-doctor --fix || echo "caelestia-doctor --fix failed; rerun it manually." >&2
 
-if [[ "$(echo "$SHELL" | grep zsh)" ]]; then
-    source "$HOME"/.zshrc
-else
+# (Don't `source ~/.zshrc` here: this script runs in bash, and zsh syntax in it would abort under set -e.)
+if [[ "$SHELL" != *zsh ]]; then
     chsh -s /bin/zsh
-    echo "Please close and reopen the terminal. Or logout and log back int to the session for the SHELL change to take affect!"
 fi
+echo "Done. Open a new terminal (or log out and back in) to pick up the new shell config."
 
 sudo -k

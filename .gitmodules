@@ -35,9 +35,9 @@
 	url = https://github.com/wfxr/tmux-fzf-url
 
 [submodule ".tmux/plugins/tmux-session-manager"]
-	path = .tmux/plugins/vim-tmux-navigator
+	path = .tmux/plugins/tmux-session-manager
 	url = https://github.com/omerxx/tmux-session-manager
 
 [submodule ".tmux/plugins/tmux-sessionx"]
-	path = .tmux/plugins/vim-tmux-navigator
+	path = .tmux/plugins/tmux-sessionx
 	url = https://github.com/omerxx/tmux-sessionx
