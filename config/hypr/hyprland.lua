@@ -14,3 +14,6 @@ require("conf.lookAndFeel")
 require("conf.input")
 require("conf.keybindings")
 require("conf.windowsAndWorkspaces")
+
+-- screen-ink hotkeys (screen-ink --uninstall removes this)
+require("screen_ink")
