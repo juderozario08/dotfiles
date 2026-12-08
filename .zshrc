@@ -217,6 +217,21 @@ export PATH="$PATH:/home/juderozario/.lmstudio/bin"
 # End of LM Studio CLI section
 
 
+# caelestia-doctor: after any yay/paru run that touched packages, rebuild Caelestia's AUR
+# packages if the upgrade broke them (Qt bumps, soname bumps) or dropped a local patch.
+_caelestia_after_update() {
+    local helper=$1 rc stamp; shift
+    stamp=$(stat -c %Y /var/log/pacman.log 2>/dev/null)
+    command "$helper" "$@"; rc=$?
+    if command -v caelestia-doctor >/dev/null &&
+       [[ $(stat -c %Y /var/log/pacman.log 2>/dev/null) != "$stamp" ]]; then
+        caelestia-doctor --after-update
+    fi
+    return $rc
+}
+yay()  { _caelestia_after_update yay "$@"; }
+paru() { _caelestia_after_update paru "$@"; }
+
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"

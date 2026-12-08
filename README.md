@@ -22,6 +22,12 @@ official repo library they link against changes (e.g. a `sndio` soname bump or a
 - After every pacman/yay/paru transaction the hook prints a red warning if Caelestia is broken.
 - At Hyprland login, `caelestia-doctor --startup` sends a notification if something is broken, then starts the shell.
 - `caelestia-doctor --fix` rebuilds exactly the broken packages and restarts the shell.
+- The `yay`/`paru` wrappers in `.zshrc` run `caelestia-doctor --after-update` whenever an update changed packages,
+  so broken packages are rebuilt and the shell restarted automatically.
+- Local PKGBUILD patches live in `system/pkg-patches/<pkg>.sh` (installed to `/usr/local/share/caelestia-doctor/patches`).
+  The doctor appends them whenever it rebuilds that package, and flags the package if an update installed it without
+  the patch. `caelestia-shell.sh` turns off HTTP/2 to work around a Qt 6.12 crash; delete it once Qt is fixed.
 
-If you edit `system/bin/caelestia-doctor`, reinstall it with
-`sudo install -Dm755 system/bin/caelestia-doctor /usr/local/bin/caelestia-doctor`.
+If you edit `system/bin/caelestia-doctor` or `system/pkg-patches/`, reinstall them with
+`sudo install -Dm755 system/bin/caelestia-doctor /usr/local/bin/caelestia-doctor`
+`sudo install -Dm644 -t /usr/local/share/caelestia-doctor/patches system/pkg-patches/*.sh`

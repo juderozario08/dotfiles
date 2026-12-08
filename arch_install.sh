@@ -182,6 +182,10 @@ setup_caelestia_doctor() {
     sudo install -Dm755 "$HOME/dotfiles/system/bin/caelestia-doctor" /usr/local/bin/caelestia-doctor
     sudo install -Dm644 "$HOME/dotfiles/system/pacman-hooks/zz-caelestia-doctor.hook" \
         /etc/pacman.d/hooks/zz-caelestia-doctor.hook
+    # Local PKGBUILD patches the doctor reapplies when it rebuilds a package
+    sudo rm -rf /usr/local/share/caelestia-doctor/patches
+    sudo install -Dm644 -t /usr/local/share/caelestia-doctor/patches \
+        "$HOME"/dotfiles/system/pkg-patches/*.sh
 }
 
 setup_rofi() {
