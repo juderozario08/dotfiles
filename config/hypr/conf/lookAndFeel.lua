@@ -61,7 +61,15 @@ hl.config({
 
     animations = {
         enabled = true,
-    }
+    },
+
+    -- Stop the monitor blanking for ~1s when a video goes fullscreen. Fullscreen video
+    -- (e.g. YouTube in Brave) made Hyprland re-modeset DP-1 at the same mode, from either
+    -- auto-switching to HDR or sending the "video" content type to the monitor.
+    render = {
+        cm_auto_hdr = 0,
+        send_content_type = false,
+    },
 })
 
 -- Curves
