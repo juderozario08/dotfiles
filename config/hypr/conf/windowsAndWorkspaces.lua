@@ -195,3 +195,11 @@ hl.workspace_rule({ workspace = "12", monitor = "HDMI-A-1" })
 hl.workspace_rule({ workspace = "13", monitor = "HDMI-A-1" })
 hl.workspace_rule({ workspace = "14", monitor = "HDMI-A-1" })
 hl.workspace_rule({ workspace = "15", monitor = "HDMI-A-1" })
+
+-- SUPER + F (fullscreen "maximized") indicator: amber border while the window is maximized,
+-- mirroring the red border of resize mode (SUPER + R).
+hl.window_rule({
+    name = "maximized-indicator",
+    match = { fullscreen_state_internal = 1 },
+    border_color = "rgba(ffb000ff)",
+})
