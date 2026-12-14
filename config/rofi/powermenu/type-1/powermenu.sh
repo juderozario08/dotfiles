@@ -62,9 +62,9 @@ run_cmd() {
     selected="$(confirm_exit)"
     if [[ "$selected" == "$yes" ]]; then
         if [[ $1 == '--shutdown' ]]; then
-            hyprctl dispatch exec "shutdown -h now"
+            hyprctl dispatch "hl.dsp.exec_cmd(\"shutdown -h now\")"
         elif [[ $1 == '--reboot' ]]; then
-            hyprctl dispatch exec reboot
+            hyprctl dispatch "hl.dsp.exec_cmd(\"reboot\")"
         elif [[ $1 == '--suspend' ]]; then
             mpc -q pause
             amixer set Master mute
