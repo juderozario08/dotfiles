@@ -31,7 +31,7 @@
         "enabled": true,
         "useWallpaper": true,
         "enableFprint": false,
-        "enableHowdy": false
+        "enableFaceAuth": false
     },
     "services": {
         "audioIncrement": 0.02,

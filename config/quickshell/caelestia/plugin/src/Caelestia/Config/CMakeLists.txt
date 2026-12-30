@@ -1,18 +1,20 @@
 qml_module(caelestia-config
     URI Caelestia.Config
+    INCLUDE_PREFIX config
     SOURCES
         common.cpp
         rootnodes.cpp
         configattached.cpp
         appearanceconfig.cpp
+        borderconfig.cpp
         font.cpp
         fontbuilder.cpp
         tokensattached.cpp
         anim.cpp
+        libconfig.cpp
         enums.hpp
         backgroundconfig.hpp
         barconfig.hpp
-        borderconfig.hpp
         dashboardconfig.hpp
         generalconfig.hpp
         launcherconfig.hpp
@@ -29,11 +31,13 @@ qml_module(caelestia-config
     LIBRARIES
         Qt::Quick
         Qt::QuickControls2
+        caelestia::caelestia
     DEPENDENCIES
         Caelestia.Settings
 )
 target_link_libraries(caelestia-config PUBLIC
     Qt::Gui
+    caelestia-util
     caelestia-core
     caelestia-settings
 )

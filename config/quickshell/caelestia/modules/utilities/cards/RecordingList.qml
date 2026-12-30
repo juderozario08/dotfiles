@@ -5,12 +5,12 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Caelestia.Config
+import Caelestia.I18n
 import Caelestia.Models
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
-import qs.services
-import qs.utils
 
 ColumnLayout {
     id: root
@@ -38,7 +38,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.fillWidth: true
-                text: qsTr("Recordings")
+                text: Tr.tr("Recordings")
                 font: Tokens.font.body.medium
             }
 
@@ -55,7 +55,7 @@ ColumnLayout {
         id: list
 
         model: FileSystemModel {
-            path: Paths.recsdir
+            path: LibConfig.recordingsDir
             nameFilters: ["recording_*.mp4"]
             sortReverse: true
         }
@@ -92,9 +92,12 @@ ColumnLayout {
                         return time;
                     const date = new Date(...matches.slice(1));
                     date.setMonth(date.getMonth() - 1); // Woe (months start from 0)
-                    return qsTr("Recording at %1").arg(Qt.formatDateTime(date, Qt.locale()));
+                    const dateStr = date.toLocaleDateString(Qt.locale(), Locale.ShortFormat);
+                    const timeStr = Tr.formatDateTime(date, Units.twelveHourClock ? "h:mm a" : "hh:mm");
+                    // TRANSLATORS: %1 = date, %2 = time
+                    return Tr.tr("Recording at %1 %2").arg(dateStr).arg(timeStr);
                 }
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 elide: Text.ElideRight
             }
 
@@ -121,8 +124,8 @@ ColumnLayout {
             IconButton {
                 icon: "delete_forever"
                 type: IconButton.Text
-                label.color: Colours.palette.m3error
-                stateLayer.color: Colours.palette.m3error
+                label.color: Colours.palette.error
+                stateLayer.color: Colours.palette.error
                 onClicked: root.props.recordingConfirmDelete = recording.modelData.path
             }
         }
@@ -168,7 +171,7 @@ ColumnLayout {
                 MaterialIcon {
                     Layout.alignment: Qt.AlignHCenter
                     text: "scan_delete"
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     fontStyle: Tokens.font.icon.extraLarge
 
                     opacity: root.props.recordingListExpanded ? 1 : 0
@@ -196,7 +199,7 @@ ColumnLayout {
                     MaterialIcon {
                         Layout.alignment: Qt.AlignHCenter
                         text: "scan_delete"
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
 
                         opacity: !root.props.recordingListExpanded ? 1 : 0
                         scale: !root.props.recordingListExpanded ? 1 : 0
@@ -218,8 +221,8 @@ ColumnLayout {
                     }
 
                     StyledText {
-                        text: qsTr("No recordings found")
-                        color: Colours.palette.m3outline
+                        text: Tr.tr("No recordings found")
+                        color: Colours.palette.outline
                     }
                 }
             }

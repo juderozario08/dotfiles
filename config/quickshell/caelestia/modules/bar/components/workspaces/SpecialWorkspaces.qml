@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.effects
 import qs.services
@@ -170,7 +171,7 @@ Item {
         anchors.fill: parent
 
         sourceComponent: Item {
-            StyledClippingRect {
+            ClipRect {
                 id: indicator
 
                 anchors.top: parent.top
@@ -179,13 +180,13 @@ Item {
                 x: (view.currentItem?.x ?? 0) - view.contentX
                 implicitWidth: (view.currentItem as SpecialWsDelegate)?.size ?? 0
 
-                color: Colours.palette.m3tertiary
+                color: Colours.palette.tertiary
                 radius: Tokens.rounding.full
 
                 Colouriser {
                     source: view
-                    sourceColor: Colours.palette.m3onSurface
-                    colorizationColor: Colours.palette.m3onTertiary
+                    sourceColor: Colours.palette.onSurface
+                    colorizationColor: Colours.palette.onTertiary
 
                     anchors.verticalCenter: parent.verticalCenter
 
@@ -228,9 +229,9 @@ Item {
 
             const ws = view.itemAt(event.x, event.y) as SpecialWsDelegate;
             if (ws?.modelData)
-                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.workspace.toggle_special("${ws.modelData.name.slice(8)}")` : `togglespecialworkspace ${ws.modelData.name.slice(8)}`);
+                Hypr.toggleSpecial(ws.modelData.name);
             else
-                Hypr.dispatch(Hypr.usingLua ? 'hl.dsp.workspace.toggle_special("special")' : "togglespecialworkspace special");
+                Hypr.toggleSpecial("special");
         }
     }
 
@@ -351,7 +352,7 @@ Item {
                 Repeater {
                     model: ScriptModel {
                         values: {
-                            const windows = Hypr.toplevelsForWs(ws.wsId);
+                            const windows = Hypr.toplevelsForWs(ws.modelData?.address ?? "", GlobalConfig.bar.workspaces.ignoredTags);
                             const maxIcons = root.Config.bar.workspaces.maxWindowIcons;
                             return maxIcons > 0 ? windows.slice(0, maxIcons) : windows;
                         }
@@ -362,7 +363,7 @@ Item {
 
                         grade: 0
                         text: Icons.getAppCategoryIcon(modelData.lastIpcObject.class, "terminal")
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                     }
                 }
             }

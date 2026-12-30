@@ -4,10 +4,10 @@
 #include <qstring.h>
 #include <qvariantmap.h>
 
-#include "common.hpp"
 #include "settings/objectnode.hpp"
+#include "common.hpp"
 
-namespace caelestia::config {
+namespace caelestia::shell::config {
 
 using Qt::StringLiterals::operator""_s;
 
@@ -121,7 +121,7 @@ private:
 namespace detail {
 
 struct FontConfig {
-    QString family = QString();
+    QString family = {};
     int size;
     int weight = QFont::Normal;
     bool italic = false;
@@ -136,10 +136,7 @@ struct FontConfig {
     class FontConfig##Style##Size : public settings::ObjectNode {                                                      \
         CONFIG_NODE(FontConfig##Style##Size, settings::ObjectNode)                                                     \
                                                                                                                        \
-        CONFIG_PROPERTY(QString, family, ARG([](const settings::Node* self) {                                          \
-            const auto family = ARG(props).family;                                                                     \
-            return family.isEmpty() ? self->parentNode()->value(u"family"_s).toString() : family;                      \
-        }))                                                                                                            \
+        CONFIG_PROPERTY(QString, family, ARG(props).family) /* Empty inherits the style family */                      \
         CONFIG_PROPERTY(int, size, ARG(props).size)                                                                    \
         CONFIG_PROPERTY(int, weight, ARG(props).weight)                                                                \
         CONFIG_PROPERTY(bool, italic, ARG(props).italic)                                                               \
@@ -225,7 +222,7 @@ class AppearanceFont : public settings::ObjectNode {
 class AnimDurations : public settings::ObjectNode {
     CONFIG_NODE(AnimDurations, settings::ObjectNode)
 
-    CONFIG_GLOBAL_PROPERTY(qreal, scale, 1)
+    CONFIG_PROPERTY(qreal, scale, 1)
 
     Q_PROPERTY(int small READ small NOTIFY valuesChanged)
     Q_PROPERTY(int normal READ normal NOTIFY valuesChanged)
@@ -268,9 +265,10 @@ class AppearanceAnim : public settings::ObjectNode {
 class AppearanceTransparency : public settings::ObjectNode {
     CONFIG_NODE(AppearanceTransparency, settings::ObjectNode)
 
-    CONFIG_GLOBAL_PROPERTY(bool, enabled, false)
-    CONFIG_GLOBAL_PROPERTY(qreal, base, 0.85)
-    CONFIG_GLOBAL_PROPERTY(qreal, layers, 0.4)
+    CONFIG_PROPERTY(bool, enabled, false)
+    CONFIG_PROPERTY(qreal, base, 0.85)
+    CONFIG_PROPERTY(qreal, layers, 0.4)
+    CONFIG_PROPERTY(bool, blurEnabled, true)
 };
 
 class AppearanceConfig : public settings::ObjectNode {
@@ -281,8 +279,8 @@ class AppearanceConfig : public settings::ObjectNode {
     CONFIG_SUBOBJECT(AppearanceSpacing, spacing)
     CONFIG_SUBOBJECT(AppearancePadding, padding)
     CONFIG_SUBOBJECT(AppearanceFont, font)
-    CONFIG_SUBOBJECT(AppearanceAnim, anim)
-    CONFIG_SUBOBJECT(AppearanceTransparency, transparency)
+    CONFIG_GLOBAL_SUBOBJECT(AppearanceAnim, anim)
+    CONFIG_GLOBAL_SUBOBJECT(AppearanceTransparency, transparency)
 };
 
-} // namespace caelestia::config
+} // namespace caelestia::shell::config

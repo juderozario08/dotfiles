@@ -35,6 +35,7 @@ Scope {
     component ExclusionZone: StyledWindow {
         screen: root.screen
         name: "border-exclusion"
+        animType: StyledWindow.NoAnim
         mask: Region {}
         implicitWidth: 1
         implicitHeight: 1

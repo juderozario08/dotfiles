@@ -3,11 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Models
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.effects
+import qs.components.widgets.notifs
 import qs.services
 import qs.utils
 
@@ -23,13 +26,13 @@ ColumnLayout {
 
     StyledText {
         Layout.fillWidth: true
-        text: Notifs.list.length > 0 ? qsTr("%1 notification%2").arg(Notifs.list.length).arg(Notifs.list.length === 1 ? "" : "s") : qsTr("Notifications")
-        color: Colours.palette.m3outline
+        text: Notifs.list.length > 0 ? Tr.trN("%n notification", "%n notifications", Notifs.list.length) : Tr.tr("Notifications")
+        color: Colours.palette.outline
         font: Tokens.font.mono.builders.small.weight(Font.Medium).build()
         elide: Text.ElideRight
     }
 
-    ClippingRectangle {
+    ClipRect {
         id: clipRect
 
         Layout.fillWidth: true
@@ -55,15 +58,15 @@ ColumnLayout {
 
                     layer.enabled: true
                     layer.effect: Colouriser {
-                        colorizationColor: Colours.palette.m3outlineVariant
+                        colorizationColor: Colours.palette.outlineVariant
                         brightness: 1
                     }
                 }
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Config.lock.hideNotifs ? qsTr("Unlock for Notifications") : qsTr("No Notifications")
-                    color: Colours.palette.m3outlineVariant
+                    text: Config.lock.hideNotifs ? Tr.tr("Unlock for notifications") : Tr.tr("No notifications")
+                    color: Colours.palette.outlineVariant
                     font: Tokens.font.mono.builders.large.weight(Font.Medium).build()
                 }
             }
@@ -76,19 +79,26 @@ ColumnLayout {
         }
 
         StyledListView {
+            id: list
+
             anchors.fill: parent
             visible: !Config.lock.hideNotifs
             spacing: Tokens.spacing.small
             clip: true
 
             model: ScriptModel {
-                values: {
-                    const list = Notifs.notClosed.map(n => [n.appName, null]);
-                    return [...new Map(list).keys()];
-                }
+                values: [...Notifs.groups]
             }
 
-            delegate: NotifGroup {}
+            delegate: NotifGroupCard {
+                required property NotifGroup modelData
+
+                group: modelData
+                container: list
+                expanded: false
+                expandable: false
+                baseSurface: 1
+            }
 
             add: Transition {
                 Anim {

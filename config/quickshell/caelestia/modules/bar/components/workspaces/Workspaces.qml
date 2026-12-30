@@ -5,17 +5,18 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
-StyledClippingRect {
+ClipRect {
     id: root
 
     required property ShellScreen screen
     required property bool fullscreen
 
     readonly property bool onSpecial: (Config.bar.workspaces.perMonitor ? Hypr.monitorFor(screen) : Hypr.focusedMonitor)?.lastIpcObject.specialWorkspace?.name !== ""
-    readonly property int activeWsId: Config.bar.workspaces.perMonitor ? (Hypr.monitorFor(screen).activeWorkspace?.id ?? 1) : Hypr.activeWsId
+    readonly property int activeWsId: Config.bar.workspaces.perMonitor ? (Hypr.monitorFor(screen).activeWorkspace?.id ?? 1) : (Hypr.focusedWorkspace?.id ?? 1)
 
     readonly property var occupied: {
         const occ = {};
@@ -30,7 +31,7 @@ StyledClippingRect {
     implicitHeight: Tokens.sizes.bar.innerWidth
     implicitWidth: layout.implicitWidth + Tokens.padding.small
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.surfaceContainer
     radius: Tokens.rounding.full
 
     Item {
@@ -98,10 +99,10 @@ StyledClippingRect {
                 const ws = (layout.childAt(event.x, event.y) as Workspace)?.ws;
                 if (!ws)
                     return;
-                if (Hypr.activeWsId !== ws)
-                    Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ workspace = "${ws}" })` : `workspace ${ws}`);
+                if ((Hypr.focusedWorkspace?.id ?? 1) !== ws)
+                    Hypr.focusWorkspace(ws);
                 else
-                    Hypr.dispatch(Hypr.usingLua ? 'hl.dsp.workspace.toggle_special("special")' : "togglespecialworkspace special");
+                    Hypr.toggleSpecial("special");
             }
         }
 

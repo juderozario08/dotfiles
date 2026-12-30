@@ -2,16 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
-import qs.services
+import qs.utils
 
-StyledClippingRect {
+ClipRect {
     id: root
 
     property real animPerc: UPower.displayDevice.percentage
 
-    color: Colours.palette.m3secondaryContainer
+    color: Colours.palette.secondaryContainer
     radius: Tokens.rounding.large
 
     implicitWidth: Config.dashboard.performance.showCpu || (Config.dashboard.performance.showGpu && Gpu.type !== Gpu.None) || Config.dashboard.performance.showStorage || Config.dashboard.performance.showMemory ? Tokens.sizes.dashboard.perfBattWidth : Tokens.sizes.dashboard.perfBattWidthSingle
@@ -27,9 +29,9 @@ StyledClippingRect {
         anchors.fill: parent
         anchors.margins: Tokens.padding.medium
 
-        accentColour: Colours.palette.m3primary
-        textColour: Colours.palette.m3onSurface
-        subTextColour: Colours.palette.m3onSurfaceVariant
+        accentColour: Colours.palette.primary
+        textColour: Colours.palette.onSurface
+        subTextColour: Colours.palette.onSurfaceVariant
     }
 
     StyledRect {
@@ -38,7 +40,7 @@ StyledClippingRect {
         anchors.bottom: parent.bottom
         implicitHeight: parent.height * root.animPerc
 
-        color: Colours.palette.m3secondary
+        color: Colours.palette.secondary
         radius: Tokens.rounding.extraSmall
         clip: true
 
@@ -49,9 +51,9 @@ StyledClippingRect {
             anchors.margins: layout.anchors.margins
             height: layout.height
 
-            accentColour: Colours.palette.m3primaryContainer
-            textColour: Colours.palette.m3onSecondary
-            subTextColour: Colours.palette.m3secondaryContainer
+            accentColour: Colours.palette.primaryContainer
+            textColour: Colours.palette.onSecondary
+            subTextColour: Colours.palette.secondaryContainer
         }
     }
 
@@ -74,7 +76,7 @@ StyledClippingRect {
 
         StyledText {
             Layout.fillWidth: true
-            text: qsTr("Battery")
+            text: Tr.tr("Battery")
             color: contents.textColour
             font: Tokens.font.body.medium
         }
@@ -87,21 +89,23 @@ StyledClippingRect {
             Layout.alignment: Qt.AlignRight
             text: {
                 if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
-                    return qsTr("Full");
+                    return Tr.trCtx("Full", "battery state");
 
                 if (contents.charging)
-                    return qsTr("Charging");
+                    return Tr.trCtx("Charging", "battery state");
 
                 const s = UPower.displayDevice.timeToEmpty;
                 if (s === 0)
-                    return qsTr("...");
+                    return "...";
 
                 const hr = Math.floor(s / 3600);
                 const min = Math.floor((s % 3600) / 60);
                 if (hr > 0)
-                    return `${hr}h ${min}m`;
+                    // TRANSLATORS: %1 = hours, %2 = minutes
+                    return Tr.trCtx("%1h %2m", "battery time remaining").arg(hr).arg(min);
 
-                return `${min}m`;
+                // TRANSLATORS: %1 = minutes
+                return Tr.trCtx("%1m", "battery time remaining").arg(min);
             }
             color: contents.subTextColour
             font: Tokens.font.body.small
@@ -138,7 +142,7 @@ StyledClippingRect {
             }
 
             StyledText {
-                text: `${Math.round(UPower.displayDevice.percentage * 100)}%`
+                text: Strings.percentOne(UPower.displayDevice.percentage)
                 color: contents.accentColour
                 font: Tokens.font.headline.medium
             }

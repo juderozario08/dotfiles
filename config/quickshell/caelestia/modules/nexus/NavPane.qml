@@ -1,11 +1,12 @@
-import "navpane"
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
-import qs.services
 import qs.modules.nexus
+import qs.modules.nexus.navpane
 
 ColumnLayout {
     id: root
@@ -19,11 +20,11 @@ ColumnLayout {
 
         Layout.fillWidth: true
 
-        placeholderText: qsTr("Search settings")
+        placeholderText: Tr.tr("Search settings")
         font: Tokens.font.body.large
 
-        bg.color: Colours.tPalette.m3surfaceContainerLowest
-        bg.border.color: Colours.palette.m3outlineVariant
+        bg.color: Colours.tPalette.surfaceContainerLowest
+        bg.border.color: Colours.palette.outlineVariant
         searchIcon.fontStyle: Tokens.font.icon.medium
         searchIcon.anchors.leftMargin: Tokens.padding.largeIncreased
         clearIcon.font: Tokens.font.icon.medium

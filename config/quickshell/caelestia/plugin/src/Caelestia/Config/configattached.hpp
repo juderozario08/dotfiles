@@ -1,10 +1,10 @@
 #pragma once
 
-#include "rootnodes.hpp"
-
 #include <qquickattachedpropertypropagator.h>
 
-namespace caelestia::config {
+#include "rootnodes.hpp"
+
+namespace caelestia::shell::config {
 
 class Config : public QQuickAttachedPropertyPropagator, public QQmlParserStatus {
     Q_OBJECT
@@ -14,22 +14,22 @@ class Config : public QQuickAttachedPropertyPropagator, public QQmlParserStatus 
     QML_ATTACHED(Config)
 
     Q_PROPERTY(QString screen READ screen WRITE inheritScreen NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::AppearanceConfig* appearance READ appearance NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::GeneralConfig* general READ general NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::BackgroundConfig* background READ background NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::BarConfig* bar READ bar NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::BorderConfig* border READ border NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::DashboardConfig* dashboard READ dashboard NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::LauncherConfig* launcher READ launcher NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::LockConfig* lock READ lock NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::NexusConfig* nexus READ nexus NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::NotifsConfig* notifs READ notifs NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::OsdConfig* osd READ osd NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::ServiceConfig* services READ services NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::SessionConfig* session READ session NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::SidebarConfig* sidebar READ sidebar NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::UtilitiesConfig* utilities READ utilities NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::UserPaths* paths READ paths NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::AppearanceConfig* appearance READ appearance NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::GeneralConfig* general READ general NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::BackgroundConfig* background READ background NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::BarConfig* bar READ bar NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::BorderConfig* border READ border NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::DashboardConfig* dashboard READ dashboard NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::LauncherConfig* launcher READ launcher NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::LockConfig* lock READ lock NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::NexusConfig* nexus READ nexus NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::NotifsConfig* notifs READ notifs NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::OsdConfig* osd READ osd NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::ServiceConfig* services READ services NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::SessionConfig* session READ session NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::SidebarConfig* sidebar READ sidebar NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::UtilitiesConfig* utilities READ utilities NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::UserPaths* paths READ paths NOTIFY sourceChanged)
 
 public:
     explicit Config(QObject* parent = nullptr);
@@ -54,9 +54,12 @@ public:
     [[nodiscard]] const UtilitiesConfig* utilities() const;
     [[nodiscard]] const UserPaths* paths() const;
 
-    [[nodiscard]] Q_INVOKABLE static ConfigRoot* forScreen(const QString& screen);
+    [[nodiscard]] Q_INVOKABLE static caelestia::shell::config::ConfigRoot* forScreen(const QString& screen);
 
     static Config* qmlAttachedProperties(QObject* object);
+
+    void classBegin() override;
+    void componentComplete() override;
 
 signals:
     void sourceChanged();
@@ -66,9 +69,6 @@ protected:
         QQuickAttachedPropertyPropagator* newParent, QQuickAttachedPropertyPropagator* oldParent) override;
 
 private:
-    void classBegin() override;
-    void componentComplete() override;
-
     void propagateScreen();
 
     bool m_complete = false;
@@ -76,4 +76,4 @@ private:
     ConfigRoot* m_config = nullptr;
 };
 
-} // namespace caelestia::config
+} // namespace caelestia::shell::config

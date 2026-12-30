@@ -4,8 +4,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
-import qs.services
 
 ColumnLayout {
     id: root
@@ -26,7 +27,7 @@ ColumnLayout {
     StyledText {
         Layout.topMargin: Tokens.padding.medium
         Layout.rightMargin: Tokens.padding.extraSmall
-        text: qsTr("Keyboard Layouts")
+        text: Tr.tr("Keyboard layouts")
         font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
     }
 
@@ -90,7 +91,7 @@ ColumnLayout {
             width: list.width
             height: Math.max(36, rowText.implicitHeight + Tokens.padding.small)
             ToolTip.visible: isDisabled && layer.containsMouse
-            ToolTip.text: "XKB limitation: maximum 4 layouts allowed"
+            ToolTip.text: Tr.tr("XKB limitation: maximum 4 layouts allowed")
 
             StateLayer {
                 id: layer
@@ -130,7 +131,7 @@ ColumnLayout {
         Layout.topMargin: Tokens.spacing.small
 
         implicitHeight: 1
-        color: Colours.palette.m3onSurfaceVariant
+        color: Colours.palette.onSurfaceVariant
         opacity: 0.35
     }
 
@@ -148,7 +149,7 @@ ColumnLayout {
 
         MaterialIcon {
             text: "keyboard"
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
         }
 
         StyledText {
@@ -156,7 +157,7 @@ ColumnLayout {
             text: kb.activeLabel
             elide: Text.ElideRight
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
         }
 
         Connections {

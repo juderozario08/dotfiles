@@ -1,14 +1,14 @@
 pragma ComponentBehavior: Bound
 
-import "popouts" as BarPopouts
-import "components"
-import "components/workspaces"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.modules.bar.components
+import qs.modules.bar.popouts as BarPopouts
+import qs.modules.bar.components.workspaces
 
 Item {
     id: root
@@ -24,7 +24,7 @@ Item {
             return;
 
         for (let i = 0; i < repeater.count; i++) {
-            const tray = (repeater.itemAt(i) as EntryWrapper).item as Tray;
+            const tray = (repeater.itemAt(i) as EntryWrapper)?.item as Tray;
             if (tray)
                 tray.expanded = false;
         }
@@ -88,14 +88,17 @@ Item {
                 Audio.decrementVolume(0.02);
         } else if (ch?.entryId === "workspaces" && Config.bar.scrollActions.workspaces) {
             // Workspace scroll
-            const mon = (Config.bar.workspaces.perMonitor ? Hypr.monitorFor(screen) : Hypr.focusedMonitor);
-            const specialWs = mon?.lastIpcObject.specialWorkspace.name;
-            if (specialWs?.length > 0)
-                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.workspace.toggle_special("${specialWs.slice(8)}")` : `togglespecialworkspace ${specialWs.slice(8)}`);
-            else if (angleDelta.y < 0 || (Config.bar.workspaces.perMonitor ? mon.activeWorkspace?.id : Hypr.activeWsId) > 1)
-                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ workspace = "r${angleDelta.y > 0 ? "-" : "+"}1" })` : `workspace r${angleDelta.y > 0 ? "-" : "+"}1`);
+            const mon = Hypr.monitorFor(screen);
+            if (!mon || angleDelta.y === 0)
+                return;
+
+            const specialWs = Hypr.specialWorkspaceFor(mon)?.address;
+            if (specialWs)
+                Hypr.toggleSpecial(specialWs);
+            else if (mon.activeWorkspace && (angleDelta.y < 0 || mon.activeWorkspace.address !== "1"))
+                Hypr.focusWorkspace(`r${angleDelta.y > 0 ? "-" : "+"}1`);
         } else if (x < screen.width / 2 && Config.bar.scrollActions.volume) {
-            // Volume scroll on left half
+            // Volume scroll on left half (horizontal top bar)
             if (angleDelta.y > 0)
                 Audio.incrementVolume(0.02);
             else if (angleDelta.y < 0)

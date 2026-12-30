@@ -5,8 +5,9 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Widgets
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
-import qs.services
 
 StackView {
     id: root
@@ -14,8 +15,8 @@ StackView {
     required property PopoutState popouts
     required property QsMenuHandle trayItem
 
-    implicitWidth: currentItem?.implicitWidth ?? 0
-    implicitHeight: currentItem?.implicitHeight ?? 0
+    implicitWidth: (currentItem as SubMenu)?.hasChildren ? currentItem.implicitWidth : -Tokens.padding.large * 2
+    implicitHeight: (currentItem as SubMenu)?.hasChildren ? currentItem.implicitHeight : -Tokens.padding.large * 2
 
     initialItem: SubMenu {
         handle: root.trayItem
@@ -42,6 +43,7 @@ StackView {
         id: menu
 
         required property QsMenuHandle handle
+        readonly property bool hasChildren: menuOpener.children.values.some(e => !e.isSeparator)
         property bool isSubMenu
         property bool shown
 
@@ -84,7 +86,7 @@ StackView {
                 implicitHeight: modelData.isSeparator ? 1 : children.implicitHeight
 
                 radius: Tokens.rounding.full
-                color: modelData.isSeparator ? Colours.palette.m3outlineVariant : "transparent"
+                color: modelData.isSeparator ? Colours.palette.outlineVariant : "transparent"
 
                 Loader {
                     id: children
@@ -143,7 +145,7 @@ StackView {
                             anchors.leftMargin: icon.active ? Tokens.spacing.medium : 0
 
                             text: labelMetrics.elidedText
-                            color: item.modelData.enabled ? Colours.palette.m3onSurface : Colours.palette.m3outline
+                            color: item.modelData.enabled ? Colours.palette.onSurface : Colours.palette.outline
                         }
 
                         TextMetrics {
@@ -167,7 +169,7 @@ StackView {
 
                             sourceComponent: MaterialIcon {
                                 text: "chevron_right"
-                                color: item.modelData.enabled ? Colours.palette.m3onSurface : Colours.palette.m3outline
+                                color: item.modelData.enabled ? Colours.palette.onSurface : Colours.palette.outline
                             }
                         }
                     }
@@ -195,11 +197,11 @@ StackView {
                         anchors.rightMargin: -Tokens.padding.large
 
                         radius: Tokens.rounding.full
-                        color: Colours.palette.m3secondaryContainer
+                        color: Colours.palette.secondaryContainer
 
                         StateLayer {
                             radius: parent.radius
-                            color: Colours.palette.m3onSecondaryContainer
+                            color: Colours.palette.onSecondaryContainer
                             onClicked: root.pop()
                         }
                     }
@@ -212,13 +214,13 @@ StackView {
                         MaterialIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "chevron_left"
-                            color: Colours.palette.m3onSecondaryContainer
+                            color: Colours.palette.onSecondaryContainer
                         }
 
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("Back")
-                            color: Colours.palette.m3onSecondaryContainer
+                            text: Tr.trCtx("Back", "button")
+                            color: Colours.palette.onSecondaryContainer
                         }
                     }
                 }

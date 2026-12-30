@@ -2,7 +2,7 @@
 
 #include <qquickitem.h>
 
-namespace caelestia::components {
+namespace caelestia::shell::components {
 
 class ButtonRow : public QQuickItem {
     Q_OBJECT
@@ -13,7 +13,7 @@ class ButtonRow : public QQuickItem {
 public:
     explicit ButtonRow(QQuickItem* parent = nullptr);
 
-    qreal spacing() const;
+    [[nodiscard]] qreal spacing() const;
     void setSpacing(qreal spacing);
 
 signals:
@@ -28,10 +28,11 @@ private slots:
 
 private:
     void relayout();
+    void connectOptionalSignal(const QQuickItem* child, const char* signature);
     static qreal getMorphExpansion(const QQuickItem* item);
 
     bool m_dirty;
     qreal m_spacing;
 };
 
-} // namespace caelestia::components
+} // namespace caelestia::shell::components

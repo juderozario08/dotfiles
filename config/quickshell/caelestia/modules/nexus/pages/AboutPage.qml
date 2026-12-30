@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import Caelestia
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
-import qs.services
 import qs.utils
 import qs.modules.nexus.common
 
@@ -14,38 +14,13 @@ PageBase {
     // Plugin support is not wired up yet; always 0 for now
     readonly property int pluginCount: 0
 
-    property string quickshellVersion
-    property string cliVersion
-
-    title: qsTr("About")
+    title: Tr.tr("About")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
-
-        // e.g. "Quickshell 0.3.0 (revision ...)"
-        Process {
-            running: true
-            command: ["quickshell", "--version"]
-            stdout: StdioCollector {
-                onStreamFinished: root.quickshellVersion = text.trim().split(" ")[1] ?? ""
-            }
-        }
-
-        // Parsed from the caelestia CLI's package listing; the sh wrapper avoids a
-        // warning when the (optional) CLI isn't installed
-        Process {
-            running: true
-            command: ["sh", "-c", "caelestia --version 2>/dev/null"]
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    const m = text.match(/caelestia-cli\S*\s+(\d+(?:\.\d+)*)/);
-                    root.cliVersion = m ? m[1] : "";
-                }
-            }
-        }
 
         // Hero
         ConnectedRect {
@@ -77,7 +52,7 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     text: CUtils.version ? `v${CUtils.version}` : "…"
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.medium
                 }
             }
@@ -85,72 +60,78 @@ PageBase {
 
         // System
         SectionHeader {
-            text: qsTr("System")
+            text: Tr.tr("System")
         }
 
         InfoRow {
             first: true
-            label: qsTr("Hostname")
+            label: Tr.tr("Hostname")
             value: SysInfo.hostname
         }
 
         InfoRow {
-            label: qsTr("Device")
+            label: Tr.trCtx("Device", "system model name")
             value: SysInfo.device
         }
 
         InfoRow {
-            label: qsTr("Distro")
+            label: Tr.tr("Distro")
             value: SysInfo.osPrettyName || SysInfo.osName
         }
 
         InfoRow {
-            label: qsTr("Kernel")
+            label: Tr.tr("Kernel")
             value: SysInfo.kernel
         }
 
         InfoRow {
             last: true
-            label: qsTr("Firmware")
+            // TRANSLATORS: BIOS or UEFI firmware version
+            label: Tr.tr("Firmware")
             value: SysInfo.firmware
         }
 
         // Software
         SectionHeader {
-            text: qsTr("Software")
+            text: Tr.tr("Software")
         }
 
         InfoRow {
             first: true
-            label: qsTr("Shell")
+            label: Tr.trCtx("Shell", "the caelestia shell itself, not a unix shell")
             value: CUtils.version || "…"
         }
 
         InfoRow {
-            label: qsTr("CLI")
-            value: root.cliVersion || "…"
+            label: Tr.trCtx("CLI", "the caelestia command line tool")
+            value: CUtils.cliVersion || "…"
         }
 
         InfoRow {
-            label: qsTr("Quickshell")
-            value: root.quickshellVersion || "…"
+            label: Tr.trCtx("Lib", "the caelestia library shared by the shell and CLI")
+            value: CUtils.libVersion || "…"
+        }
+
+        InfoRow {
+            label: "Quickshell"
+            value: CUtils.quickshellVersion || "…"
         }
 
         InfoRow {
             last: true
-            label: qsTr("Qt")
+            label: "Qt"
             value: CUtils.qtVersion || "…"
         }
 
         // Plugins
         SectionHeader {
-            text: qsTr("Plugins")
+            text: Tr.tr("Plugins")
         }
 
         InfoRow {
             first: true
             last: true
-            label: qsTr("Loaded plugins")
+            label: Tr.tr("Loaded plugins")
             value: root.pluginCount.toString()
         }
     }

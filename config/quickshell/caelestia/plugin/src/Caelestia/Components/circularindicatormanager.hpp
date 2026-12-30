@@ -4,11 +4,11 @@
 #include <qobject.h>
 #include <qqmlintegration.h>
 
-namespace caelestia::components {
+namespace caelestia::shell::components {
 
 class CircularIndicatorManager : public QObject {
     Q_OBJECT
-    QML_ELEMENT
+    QML_NAMED_ELEMENT(CircularIndicatorManager)
 
     Q_PROPERTY(qreal startFraction READ startFraction NOTIFY startFractionChanged)
     Q_PROPERTY(qreal endFraction READ endFraction NOTIFY endFractionChanged)
@@ -24,9 +24,9 @@ class CircularIndicatorManager : public QObject {
 public:
     explicit CircularIndicatorManager(QObject* parent = nullptr);
 
-    enum IndeterminateAnimationType {
+    enum class IndeterminateAnimationType : quint8 {
         Advance = 0,
-        Retreat
+        Retreat,
     };
     Q_ENUM(IndeterminateAnimationType)
 
@@ -69,4 +69,4 @@ private:
     void updateRetreat(qreal progress);
 };
 
-} // namespace caelestia::components
+} // namespace caelestia::shell::components

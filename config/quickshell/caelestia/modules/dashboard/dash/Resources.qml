@@ -4,10 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.components.controls
-import qs.services
 
 Item {
     id: root
@@ -68,7 +68,7 @@ Item {
             icon: "desktop_windows"
             title: qsTr("GPU")
             value: Gpu.percentage
-            fgColour: Colours.palette.m3error
+            fgColour: Colours.palette.error
             details: [Gpu.name, qsTr("Usage: %1").arg(root.formatPerc(Gpu.percentage)), qsTr("Temperature: %1").arg(root.formatTemp(Gpu.temperature))]
         }
 
@@ -76,7 +76,7 @@ Item {
             icon: "memory_alt"
             title: qsTr("Memory")
             value: Memory.percentage
-            fgColour: Colours.palette.m3tertiary
+            fgColour: Colours.palette.tertiary
             details: [Units.formatKibUsage(Memory.used, Memory.total), qsTr("Usage: %1").arg(root.formatPerc(Memory.percentage))]
         }
 
@@ -84,7 +84,7 @@ Item {
             icon: "hard_disk"
             title: qsTr("Storage")
             value: Storage.percentage
-            fgColour: Colours.palette.m3secondary
+            fgColour: Colours.palette.secondary
             details: Storage.primaryDisk ? [Storage.primaryDisk.mount, Units.formatKibUsage(Storage.primaryDisk.used, Storage.primaryDisk.total), qsTr("Usage: %1").arg(root.formatPerc(Storage.percentage))] : [qsTr("No disks detected")]
         }
     }
@@ -108,9 +108,9 @@ Item {
         implicitHeight: infoLayout.implicitHeight + Tokens.padding.medium * 2
 
         radius: Tokens.rounding.large
-        color: Colours.palette.m3surfaceContainerHighest
+        color: Colours.palette.surfaceContainerHighest
         border.width: 1
-        border.color: Colours.palette.m3outlineVariant
+        border.color: Colours.palette.outlineVariant
 
         opacity: target ? 1 : 0
         visible: opacity > 0
@@ -134,20 +134,20 @@ Item {
 
                 MaterialIcon {
                     text: info.target?.icon ?? ""
-                    color: info.target?.fgColour ?? Colours.palette.m3primary
+                    color: info.target?.fgColour ?? Colours.palette.primary
                     font: Tokens.font.icon.medium
                 }
 
                 StyledText {
                     text: info.target?.title ?? ""
-                    color: info.target?.fgColour ?? Colours.palette.m3primary
+                    color: info.target?.fgColour ?? Colours.palette.primary
                     font: Tokens.font.title.small
                 }
 
                 StyledText {
                     Layout.leftMargin: Tokens.spacing.small
                     text: root.formatPerc(info.target?.value ?? NaN)
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     font: Tokens.font.title.small
                 }
             }
@@ -161,7 +161,7 @@ Item {
                     Layout.maximumWidth: 260
                     visible: modelData !== ""
                     text: modelData
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
                 }
@@ -177,6 +177,10 @@ Item {
         property list<string> details
 
         Layout.fillHeight: true
+        // Equal share of the column regardless of implicit size, so a ring that
+        // becomes visible later (GPU is detected asynchronously in 2.7) still gets
+        // its slot instead of staying collapsed at height 0.
+        Layout.preferredHeight: 1
         implicitSize: height
         strokeWidth: Tokens.sizes.dashboard.resourceProgressThickness
 
@@ -208,7 +212,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.formatPerc(res.value)
                 font: Tokens.font.label.small
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
             }
         }
     }

@@ -1,41 +1,57 @@
 #include "sessionmanager.hpp"
 
-#include <QtDBus/qdbusconnection.h>
-#include <QtDBus/qdbuserror.h>
-#include <QtDBus/qdbusmessage.h>
-#include <QtDBus/qdbuspendingcall.h>
-#include <QtDBus/qdbuspendingreply.h>
-#include <QtDBus/qdbusreply.h>
+#include <qdbusconnection.h>
+#include <qdbuserror.h>
+#include <qdbusmessage.h>
+#include <qdbuspendingcall.h>
+#include <qdbuspendingreply.h>
+#include <qdbusreply.h>
 #include <qloggingcategory.h>
 
-#include "../toaster.hpp"
-
-Q_LOGGING_CATEGORY(lcSessionManager, "caelestia.services.sessionmanager", QtInfoMsg)
-
-namespace caelestia::services {
+#include "core/toaster.hpp"
+#include "util/i18n.hpp"
 
 namespace {
 
-constexpr const char* LOGIN_SERVICE = "org.freedesktop.login1";
-constexpr const char* LOGIN_PATH = "/org/freedesktop/login1";
-constexpr const char* LOGIN_IFACE = "org.freedesktop.login1.Manager";
-constexpr const char* SESSION_IFACE = "org.freedesktop.login1.Session";
+Q_LOGGING_CATEGORY(lcSessionManager, "caelestia.services.sessionmanager", QtInfoMsg)
+
+} // namespace
+
+namespace caelestia::shell::services {
+
+using Qt::StringLiterals::operator""_L1;
+using Qt::StringLiterals::operator""_s;
+using util::i18n::mark;
+
+namespace {
+
+constexpr auto k_loginService = "org.freedesktop.login1"_L1;
+constexpr auto k_loginPath = "/org/freedesktop/login1"_L1;
+constexpr auto k_loginIface = "org.freedesktop.login1.Manager"_L1;
+constexpr auto k_sessionIface = "org.freedesktop.login1.Session"_L1;
 
 } // namespace
 
 SessionManager::SessionManager(QObject* parent)
     : QObject(parent) {
+    QObject::connect(this, &SessionManager::lockRequested, this, [this] {
+        setLocked(true);
+    });
+    QObject::connect(this, &SessionManager::unlockRequested, this, [this] {
+        setLocked(false);
+    });
+
     auto bus = getSystemBus();
     if (!bus)
         return;
 
     bool ok = bus->connect(
-        LOGIN_SERVICE, LOGIN_PATH, LOGIN_IFACE, "PrepareForSleep", this, SLOT(handlePrepareForSleep(bool)));
+        k_loginService, k_loginPath, k_loginIface, u"PrepareForSleep"_s, this, SLOT(handlePrepareForSleep(bool)));
     if (!ok)
         qCWarning(lcSessionManager) << "Failed to connect to PrepareForSleep signal:" << bus->lastError().message();
 
-    auto sessionMsg = QDBusMessage::createMethodCall(LOGIN_SERVICE, LOGIN_PATH, LOGIN_IFACE, "GetSession");
-    sessionMsg.setArguments({ "auto" });
+    auto sessionMsg = QDBusMessage::createMethodCall(k_loginService, k_loginPath, k_loginIface, u"GetSession"_s);
+    sessionMsg.setArguments({ u"auto"_s });
     const QDBusReply<QDBusObjectPath> sessionReply = bus->call(sessionMsg);
     if (!sessionReply.isValid()) {
         qCWarning(lcSessionManager) << "Failed to get session path:" << sessionReply.error().message();
@@ -43,13 +59,25 @@ SessionManager::SessionManager(QObject* parent)
     }
     m_sessionPath = sessionReply.value().path();
 
-    ok = bus->connect(LOGIN_SERVICE, m_sessionPath, SESSION_IFACE, "Lock", this, SLOT(handleLockRequested()));
+    ok = bus->connect(k_loginService, m_sessionPath, k_sessionIface, u"Lock"_s, this, SLOT(handleLockRequested()));
     if (!ok)
         qCWarning(lcSessionManager) << "Failed to connect to Lock signal:" << bus->lastError().message();
 
-    ok = bus->connect(LOGIN_SERVICE, m_sessionPath, SESSION_IFACE, "Unlock", this, SLOT(handleUnlockRequested()));
+    ok = bus->connect(k_loginService, m_sessionPath, k_sessionIface, u"Unlock"_s, this, SLOT(handleUnlockRequested()));
     if (!ok)
         qCWarning(lcSessionManager) << "Failed to connect to Unlock signal:" << bus->lastError().message();
+}
+
+bool SessionManager::locked() const {
+    return m_locked;
+}
+
+void SessionManager::setLocked(bool locked) {
+    if (m_locked == locked)
+        return;
+
+    m_locked = locked;
+    emit lockedChanged();
 }
 
 bool SessionManager::exec(const QStringList& command) {
@@ -57,8 +85,7 @@ bool SessionManager::exec(const QStringList& command) {
         return false;
     }
 
-    using Qt::StringLiterals::operator""_s;
-    static const QHash<QString, void (SessionManager::*)()> cmds = {
+    static const QHash<QString, void (SessionManager::*)()> k_cmds = {
         { u"logout"_s, &SessionManager::logout },
         { u"suspend"_s, &SessionManager::suspend },
         { u"suspendthenhibernate"_s, &SessionManager::suspendThenHibernate },
@@ -69,15 +96,15 @@ bool SessionManager::exec(const QStringList& command) {
 
     auto cmd = command.first();
     // Alias systemctl and loginctl to raw dbus calls (only match exact command)
-    if ((cmd == u"systemctl"_s || cmd == u"loginctl"_s) && command.size() == 2)
+    if ((cmd == u"systemctl" || cmd == u"loginctl") && command.size() == 2)
         cmd = command.at(1);
-    if (cmd == u"loginctl"_s && command.size() == 3 && command.at(1) == u"terminate-user"_s && command.at(2).isEmpty())
+    if (cmd == u"loginctl" && command.size() == 3 && command.at(1) == u"terminate-user" && command.at(2).isEmpty())
         cmd = u"logout"_s; // Manual alias `loginctl terminate-user ''` -> logout
 
     // Normalise command
-    cmd = cmd.remove("-").remove("_").toLower();
+    cmd = cmd.remove(u'-').remove(u'_').toLower();
 
-    const auto methodPtr = cmds.value(cmd, nullptr);
+    const auto methodPtr = k_cmds.value(cmd, nullptr);
     if (methodPtr) {
         (this->*methodPtr)();
         return true;
@@ -87,43 +114,43 @@ bool SessionManager::exec(const QStringList& command) {
 }
 
 void SessionManager::logout() {
-    callSession("Terminate");
+    callSession(u"Terminate"_s);
 }
 
 void SessionManager::suspend() {
-    callManager("Suspend");
+    callManager(u"Suspend"_s);
 }
 
 void SessionManager::suspendThenHibernate() {
     if (queryHibernateAvailable()) {
-        callManager("SuspendThenHibernate");
+        callManager(u"SuspendThenHibernate"_s);
     } else {
         // Fall back to suspend when no hibernate
         qCInfo(lcSessionManager) << "SuspendThenHibernate unavailable, falling back to suspend";
-        callManager("Suspend");
+        callManager(u"Suspend"_s);
     }
 }
 
 void SessionManager::hibernate() {
     if (queryHibernateAvailable()) {
-        callManager("Hibernate");
+        callManager(u"Hibernate"_s);
     } else {
         qCWarning(lcSessionManager) << "Hibernate unavailable, ignoring hibernate request";
 
-        Toaster::instance()->toast(
-            tr("Hibernate failed"), tr("Enable hibernation to use this feature."), "warning", Toast::Type::Warning);
+        Toaster::instance()->toast(mark(u"Hibernate failed"_s), mark(u"Enable hibernation to use this feature."_s),
+            u"warning"_s, Toast::Type::Warning);
     }
 }
 
 void SessionManager::poweroff() {
-    callManager("PowerOff");
+    callManager(u"PowerOff"_s);
 }
 
 void SessionManager::reboot() {
-    callManager("Reboot");
+    callManager(u"Reboot"_s);
 }
 
-std::optional<QDBusConnection> SessionManager::getSystemBus() const {
+std::optional<QDBusConnection> SessionManager::getSystemBus() {
     auto bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
         qCWarning(lcSessionManager) << "Failed to connect to system bus:" << bus.lastError().message();
@@ -132,18 +159,19 @@ std::optional<QDBusConnection> SessionManager::getSystemBus() const {
     return bus;
 }
 
-bool SessionManager::queryHibernateAvailable() const {
+bool SessionManager::queryHibernateAvailable() {
     auto bus = getSystemBus();
     if (!bus)
         return false;
 
-    auto hibernateMsg = QDBusMessage::createMethodCall(LOGIN_SERVICE, LOGIN_PATH, LOGIN_IFACE, "CanHibernate");
+    const auto hibernateMsg =
+        QDBusMessage::createMethodCall(k_loginService, k_loginPath, k_loginIface, u"CanHibernate"_s);
     const QDBusReply<QString> hibernateReply = bus->call(hibernateMsg);
     if (!hibernateReply.isValid()) {
         qCWarning(lcSessionManager) << "Failed to query hibernate support:" << hibernateReply.error().message();
     } else {
         const auto state = hibernateReply.value();
-        return state == "yes" || state == "challenge";
+        return state == u"yes" || state == u"challenge";
     }
 
     return false;
@@ -154,20 +182,21 @@ void SessionManager::call(const QString& path, const QString& iface, const QStri
     if (!bus)
         return;
 
-    auto msg = QDBusMessage::createMethodCall(LOGIN_SERVICE, path, iface, method);
+    auto msg = QDBusMessage::createMethodCall(k_loginService, path, iface, method);
     msg.setArguments(args);
 
-    auto* watcher = new QDBusPendingCallWatcher(bus->asyncCall(msg), this);
+    const auto* watcher = new QDBusPendingCallWatcher(bus->asyncCall(msg), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [method](QDBusPendingCallWatcher* self) {
         const QDBusPendingReply<> reply = *self;
         if (reply.isError())
             qCWarning(lcSessionManager) << "Call to" << method << "failed:" << reply.error().message();
         self->deleteLater();
     });
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks) watcher is parented and self-deletes
 }
 
 void SessionManager::callManager(const QString& method) {
-    call(LOGIN_PATH, LOGIN_IFACE, method, { /* interactive = */ true });
+    call(k_loginPath, k_loginIface, method, { /* interactive = */ true });
 }
 
 void SessionManager::callSession(const QString& method) {
@@ -176,7 +205,7 @@ void SessionManager::callSession(const QString& method) {
         return;
     }
 
-    call(m_sessionPath, SESSION_IFACE, method);
+    call(m_sessionPath, k_sessionIface, method);
 }
 
 void SessionManager::handlePrepareForSleep(bool sleep) {
@@ -195,4 +224,4 @@ void SessionManager::handleUnlockRequested() {
     emit unlockRequested();
 }
 
-} // namespace caelestia::services
+} // namespace caelestia::shell::services

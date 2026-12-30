@@ -2,17 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.components.controls
-import qs.services
+import qs.utils
 
 StyledRect {
     id: root
 
-    readonly property color accent: Colours.palette.m3tertiary
+    readonly property color accent: Colours.palette.tertiary
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.surfaceContainer
     radius: Tokens.rounding.medium
 
     implicitWidth: layout.implicitWidth + Tokens.padding.extraLargeIncreased * 2
@@ -40,7 +41,7 @@ StyledRect {
             }
 
             StyledText {
-                text: qsTr("Memory")
+                text: Tr.tr("Memory")
                 font: Tokens.font.title.medium
             }
         }
@@ -68,16 +69,16 @@ StyledRect {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Math.round(Memory.percentage * 100) + "%"
+                    text: Strings.percentOne(Memory.percentage)
                     font: Tokens.font.title.builders.large.width(90).build()
                     color: root.accent
                 }
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: qsTr("Used")
+                    text: Tr.trCtx("Used", "memory used")
                     font: Tokens.font.body.small
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
             }
         }

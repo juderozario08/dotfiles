@@ -5,25 +5,29 @@ import QtQuick.Layouts
 import Quickshell.Bluetooth
 import Caelestia.Components
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
-import qs.services
+import qs.utils
 import qs.modules.nexus.common
 
 PageBase {
     id: root
 
     readonly property BluetoothDevice device: nState.selectedBtDevice
-    readonly property bool connected: device?.state === BluetoothDeviceState.Connected // qmllint disable unresolved-type
-    readonly property bool loading: device?.state === BluetoothDeviceState.Connecting || device?.state === BluetoothDeviceState.Disconnecting // qmllint disable unresolved-type
+    readonly property bool connected: device?.state === BluetoothDeviceState.Connected
+    readonly property bool loading: device?.state === BluetoothDeviceState.Connecting || device?.state === BluetoothDeviceState.Disconnecting
 
     readonly property string statusText: {
         if (!device)
             return "";
-        let s = connected ? qsTr("Connected") : (device.bonded ? qsTr("Paired") : qsTr("Not paired"));
         if (connected && device.batteryAvailable)
-            s += " • " + Math.round(device.battery * 100) + "%";
-        return s;
+            // TRANSLATORS: %1 = battery level, already formatted as a percentage
+            return Tr.trCtx("Connected • %1", "bluetooth device state with battery").arg(Strings.percentOne(device.battery));
+        if (connected)
+            return Tr.trCtx("Connected", "bluetooth device state");
+        return device.paired ? Tr.trCtx("Paired", "bluetooth device state") : Tr.trCtx("Not paired", "bluetooth device state");
     }
 
     onDeviceChanged: {
@@ -32,7 +36,7 @@ PageBase {
             nState.closeSubPage();
     }
 
-    title: device?.name ?? qsTr("Device")
+    title: device?.name ?? Tr.trCtx("Device", "unnamed bluetooth device")
     isSubPage: true
 
     ColumnLayout {
@@ -55,8 +59,8 @@ PageBase {
                 shapeMorph: true
                 isRound: true
 
-                inactiveColour: Colours.palette.m3errorContainer
-                inactiveOnColour: Colours.palette.m3onErrorContainer
+                inactiveColour: Colours.palette.errorContainer
+                inactiveOnColour: Colours.palette.onErrorContainer
 
                 implicitWidth: forgetBtnLayout.implicitWidth + Tokens.padding.extraLarge * 2
                 implicitHeight: forgetBtnLayout.implicitHeight + Tokens.padding.medium * 2
@@ -81,7 +85,7 @@ PageBase {
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("Forget")
+                        text: Tr.trCtx("Forget", "button")
                         color: forgetBtn.onColour
                     }
                 }
@@ -94,8 +98,8 @@ PageBase {
                 shapeMorph: true
                 isRound: true
 
-                inactiveColour: Colours.palette.m3primaryContainer
-                inactiveOnColour: Colours.palette.m3onPrimaryContainer
+                inactiveColour: Colours.palette.primaryContainer
+                inactiveOnColour: Colours.palette.onPrimaryContainer
                 stateLayer.disabled: root.loading
 
                 implicitWidth: connectBtnContent.implicitWidth + Tokens.padding.extraLarge * 2
@@ -136,7 +140,7 @@ PageBase {
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: root.connected ? qsTr("Disconnect") : qsTr("Connect")
+                            text: root.connected ? Tr.trCtx("Disconnect", "button") : Tr.trCtx("Connect", "button")
                             color: connectBtn.inactiveOnColour
                             animate: true
                         }
@@ -149,8 +153,8 @@ PageBase {
         ToggleRow {
             verticalPadding: Tokens.padding.large
             first: true
-            text: qsTr("Trusted")
-            subtext: qsTr("Allow this device to connect automatically")
+            text: Tr.trCtx("Trusted", "bluetooth device state")
+            subtext: Tr.tr("Allow this device to connect automatically")
             checked: root.device?.trusted ?? false
             onToggled: {
                 if (root.device)
@@ -160,8 +164,8 @@ PageBase {
 
         ToggleRow {
             verticalPadding: Tokens.padding.large
-            text: qsTr("Blocked")
-            subtext: qsTr("Prevent this device from connecting")
+            text: Tr.trCtx("Blocked", "bluetooth device state")
+            subtext: Tr.tr("Prevent this device from connecting")
             checked: root.device?.blocked ?? false
             onToggled: {
                 if (root.device)
@@ -172,8 +176,8 @@ PageBase {
         ToggleRow {
             verticalPadding: Tokens.padding.large
             last: true
-            text: qsTr("Wake allowed")
-            subtext: qsTr("Allow this device to wake the system")
+            text: Tr.tr("Wake allowed")
+            subtext: Tr.tr("Allow this device to wake the system")
             checked: root.device?.wakeAllowed ?? false
             onToggled: {
                 if (root.device)
@@ -203,12 +207,12 @@ PageBase {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: qsTr("Battery")
+                        text: Tr.tr("Battery")
                     }
 
                     StyledText {
-                        text: root.device?.batteryAvailable ? Math.round(root.device.battery * 100) + "%" : qsTr("Unavailable")
-                        color: Colours.palette.m3outline
+                        text: root.device?.batteryAvailable ? Strings.percentOne(root.device.battery) : Tr.trCtx("Unavailable", "bluetooth device state")
+                        color: Colours.palette.outline
                         font: Tokens.font.body.small
                     }
                 }
@@ -243,12 +247,12 @@ PageBase {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: qsTr("Address")
+                    text: Tr.trCtx("Address", "bluetooth MAC address")
                 }
 
                 StyledText {
                     text: root.device?.address ?? ""
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     font: Tokens.font.body.small
                 }
             }

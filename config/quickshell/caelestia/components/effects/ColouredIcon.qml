@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Widgets
-import Caelestia.Images
+import Caelestia.Multimedia
 
 IconImage {
     id: root
@@ -15,21 +15,14 @@ IconImage {
     layer.effect: Colouriser {
         sourceColor: analyser.dominantColour
         colorizationColor: root.colour
-    }
 
-    layer.onEnabledChanged: {
-        if (layer.enabled && status === Image.Ready)
-            analyser.requestUpdate();
-    }
+        VisualAnalyser {
+            id: analyser
 
-    onStatusChanged: {
-        if (layer.enabled && status === Image.Ready)
-            analyser.requestUpdate();
-    }
-
-    ImageAnalyser {
-        id: analyser
-
-        sourceItem: root
+            // Local fix: wait for the async IconImage load to finish. Analysing an
+            // image://icon/ source while IconImage is still loading it on another
+            // thread races inside QIcon and segfaults quickshell (caelestia 2.7.0).
+            source: root.status === Image.Ready ? root.source : ""
+        }
     }
 }

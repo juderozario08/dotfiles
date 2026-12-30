@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -11,7 +13,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("All networks")
+    title: Tr.tr("All networks")
     isSubPage: true
     flickable.bottomMargin: Tokens.padding.extraExtraLarge * 2 // Extra scrolling space at the bottom
 
@@ -47,7 +49,7 @@ PageBase {
                 spacing: Tokens.spacing.extraSmall / 2
 
                 StyledText {
-                    text: qsTr("Filters")
+                    text: Tr.trCtx("Filters", "network filter heading")
                     font: Tokens.font.title.small
                 }
 
@@ -62,7 +64,7 @@ PageBase {
                         return Nmcli.hasSavedProfile(ap.ssid);
                     }
 
-                    text: qsTr("Saved")
+                    text: Tr.trCtx("Saved", "network filter")
                     topLeftRadius: pressed ? pressedRadius : implicitHeight / 2
                     bottomLeftRadius: pressed ? pressedRadius : implicitHeight / 2
 
@@ -86,7 +88,7 @@ PageBase {
                         return ap.security !== "none";
                     }
 
-                    text: qsTr("Secured")
+                    text: Tr.trCtx("Secured", "network filter")
                 }
 
                 FilterButton {
@@ -96,7 +98,7 @@ PageBase {
                         return ap.frequency >= 4900 && ap.frequency <= 5900;
                     }
 
-                    text: qsTr("5 GHz")
+                    text: Tr.trCtx("5 GHz", "network filter")
                 }
 
                 FilterButton {
@@ -106,7 +108,7 @@ PageBase {
                         return ap.frequency >= 2400 && ap.frequency <= 2500;
                     }
 
-                    text: qsTr("2.4 GHz")
+                    text: Tr.trCtx("2.4 GHz", "network filter")
                     topRightRadius: pressed ? pressedRadius : implicitHeight / 2
                     bottomRightRadius: pressed ? pressedRadius : implicitHeight / 2
 
@@ -162,7 +164,7 @@ PageBase {
         spacing: Tokens.spacing.extraSmall
 
         icon: ["check_indeterminate_small", "check", "close"][filterState]
-        inactiveColour: [Colours.palette.m3secondaryContainer, Colours.palette.m3secondary, Colours.palette.m3tertiary][filterState]
-        inactiveOnColour: [Colours.palette.m3onSecondaryContainer, Colours.palette.m3onSecondary, Colours.palette.m3onTertiary][filterState]
+        inactiveColour: [Colours.palette.secondaryContainer, Colours.palette.secondary, Colours.palette.tertiary][filterState]
+        inactiveOnColour: [Colours.palette.onSecondaryContainer, Colours.palette.onSecondary, Colours.palette.onTertiary][filterState]
     }
 }

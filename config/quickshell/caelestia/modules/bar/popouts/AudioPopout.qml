@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -25,7 +26,7 @@ ColumnLayout {
 
         MaterialIcon {
             text: "volume_up"
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
             fontStyle: Tokens.font.icon.small
         }
 
@@ -33,7 +34,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: qsTr("Output Device")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
         }
     }
 
@@ -51,7 +52,7 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: 28
             radius: Tokens.rounding.small
-            color: sinkItem.isCurrent ? Qt.alpha(Colours.palette.m3primary, 0.12) : sinkState.containsMouse ? Qt.alpha(Colours.palette.m3onSurface, 0.06) : "transparent"
+            color: sinkItem.isCurrent ? Qt.alpha(Colours.palette.primary, 0.12) : sinkState.containsMouse ? Qt.alpha(Colours.palette.onSurface, 0.06) : "transparent"
 
             StateLayer {
                 id: sinkState
@@ -67,7 +68,7 @@ ColumnLayout {
 
                 MaterialIcon {
                     text: sinkItem.isCurrent ? "radio_button_checked" : "radio_button_unchecked"
-                    color: sinkItem.isCurrent ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                    color: sinkItem.isCurrent ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                     fontStyle: Tokens.font.icon.small
                 }
 
@@ -76,7 +77,7 @@ ColumnLayout {
                     text: sinkItem.modelData.description || sinkItem.modelData.name || qsTr("Unknown Device")
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
-                    color: sinkItem.isCurrent ? Colours.palette.m3primary : Colours.palette.m3onSurface
+                    color: sinkItem.isCurrent ? Colours.palette.primary : Colours.palette.onSurface
                 }
             }
         }
@@ -104,13 +105,13 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: qsTr("Volume")
                     font: Tokens.font.body.small
-                    color: Audio.muted ? Colours.palette.m3outline : Colours.palette.m3onSurface
+                    color: Audio.muted ? Colours.palette.outline : Colours.palette.onSurface
                 }
 
                 StyledText {
                     text: Audio.muted ? qsTr("Muted") : `${Math.round(Audio.volume * 100)}%`
                     font: Tokens.font.body.small
-                    color: Colours.palette.m3secondary
+                    color: Colours.palette.secondary
                 }
             }
 
@@ -145,7 +146,7 @@ ColumnLayout {
         Layout.topMargin: Tokens.spacing.extraSmall
         Layout.bottomMargin: Tokens.spacing.extraSmall
         implicitHeight: 1
-        color: Colours.palette.m3outlineVariant
+        color: Colours.palette.outlineVariant
         opacity: 0.25
     }
 
@@ -155,7 +156,7 @@ ColumnLayout {
 
         MaterialIcon {
             text: "mic"
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
             fontStyle: Tokens.font.icon.small
         }
 
@@ -163,7 +164,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: qsTr("Input Device")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
         }
     }
 
@@ -181,7 +182,7 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: 28
             radius: Tokens.rounding.small
-            color: sourceItem.isCurrent ? Qt.alpha(Colours.palette.m3primary, 0.12) : sourceState.containsMouse ? Qt.alpha(Colours.palette.m3onSurface, 0.06) : "transparent"
+            color: sourceItem.isCurrent ? Qt.alpha(Colours.palette.primary, 0.12) : sourceState.containsMouse ? Qt.alpha(Colours.palette.onSurface, 0.06) : "transparent"
 
             StateLayer {
                 id: sourceState
@@ -197,7 +198,7 @@ ColumnLayout {
 
                 MaterialIcon {
                     text: sourceItem.isCurrent ? "radio_button_checked" : "radio_button_unchecked"
-                    color: sourceItem.isCurrent ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                    color: sourceItem.isCurrent ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                     fontStyle: Tokens.font.icon.small
                 }
 
@@ -206,7 +207,7 @@ ColumnLayout {
                     text: sourceItem.modelData.description || sourceItem.modelData.name || qsTr("Unknown Device")
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
-                    color: sourceItem.isCurrent ? Colours.palette.m3primary : Colours.palette.m3onSurface
+                    color: sourceItem.isCurrent ? Colours.palette.primary : Colours.palette.onSurface
                 }
             }
         }
@@ -234,13 +235,13 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: qsTr("Volume")
                     font: Tokens.font.body.small
-                    color: Audio.sourceMuted ? Colours.palette.m3outline : Colours.palette.m3onSurface
+                    color: Audio.sourceMuted ? Colours.palette.outline : Colours.palette.onSurface
                 }
 
                 StyledText {
                     text: Audio.sourceMuted ? qsTr("Muted") : `${Math.round(Audio.sourceVolume * 100)}%`
                     font: Tokens.font.body.small
-                    color: Colours.palette.m3secondary
+                    color: Colours.palette.secondary
                 }
             }
 
@@ -275,7 +276,7 @@ ColumnLayout {
         Layout.topMargin: Tokens.spacing.extraSmall
         Layout.bottomMargin: Tokens.spacing.extraSmall
         implicitHeight: 1
-        color: Colours.palette.m3outlineVariant
+        color: Colours.palette.outlineVariant
         opacity: 0.25
     }
 
@@ -285,7 +286,7 @@ ColumnLayout {
 
         MaterialIcon {
             text: "apps"
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
             fontStyle: Tokens.font.icon.small
         }
 
@@ -293,7 +294,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: qsTr("Applications")
             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
         }
     }
 
@@ -303,7 +304,7 @@ ColumnLayout {
         Layout.leftMargin: Tokens.spacing.large
         text: qsTr("No apps playing audio")
         font: Tokens.font.body.small
-        color: Colours.palette.m3onSurfaceVariant
+        color: Colours.palette.onSurfaceVariant
     }
 
     Repeater {
@@ -341,13 +342,13 @@ ColumnLayout {
                         text: Audio.getStreamName(streamItem.modelData)
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
-                        color: streamItem.isMuted ? Colours.palette.m3outline : Colours.palette.m3onSurface
+                        color: streamItem.isMuted ? Colours.palette.outline : Colours.palette.onSurface
                     }
 
                     StyledText {
                         text: streamItem.isMuted ? qsTr("Muted") : `${Math.round(streamItem.streamVol * 100)}%`
                         font: Tokens.font.body.small
-                        color: Colours.palette.m3secondary
+                        color: Colours.palette.secondary
                     }
                 }
 
@@ -382,8 +383,8 @@ ColumnLayout {
     IconTextButton {
         Layout.fillWidth: true
         Layout.topMargin: Tokens.spacing.small
-        inactiveColour: Colours.palette.m3primaryContainer
-        inactiveOnColour: Colours.palette.m3onPrimaryContainer
+        inactiveColour: Colours.palette.primaryContainer
+        inactiveOnColour: Colours.palette.onPrimaryContainer
         verticalPadding: Tokens.padding.extraSmall
         text: qsTr("Open settings")
         icon: "settings"

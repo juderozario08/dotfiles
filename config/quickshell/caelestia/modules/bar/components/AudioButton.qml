@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -23,12 +24,12 @@ Item {
         implicitHeight: Tokens.sizes.bar.innerWidth
         implicitWidth: row.implicitWidth + Tokens.padding.small * 2
         radius: Tokens.rounding.full
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
 
-        activeColour: Colours.palette.m3primary
-        inactiveColour: Colours.tPalette.m3surfaceContainer
-        activeOnColour: Colours.palette.m3onPrimary
-        inactiveOnColour: Colours.palette.m3onSurface
+        activeColour: Colours.palette.primary
+        inactiveColour: Colours.tPalette.surfaceContainer
+        activeOnColour: Colours.palette.onPrimary
+        inactiveOnColour: Colours.palette.onSurface
 
         onClicked: {
             if (root.popouts.hasCurrent && root.popouts.currentName === "audio") {
@@ -57,7 +58,7 @@ Item {
 
             MaterialIcon {
                 text: Icons.getVolumeIcon(Audio.volume, Audio.muted)
-                color: Colours.palette.m3secondary
+                color: Colours.palette.secondary
                 fontStyle: Tokens.font.icon.small
                 fill: 1
             }
@@ -65,7 +66,7 @@ Item {
             StyledText {
                 text: Audio.muted ? qsTr("Muted") : `${Math.round(Audio.volume * 100)}%`
                 font: Tokens.font.body.small
-                color: Colours.palette.m3secondary
+                color: Colours.palette.secondary
             }
         }
     }

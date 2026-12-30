@@ -4,6 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.utils
@@ -12,7 +14,7 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    title: qsTr("Saved networks")
+    title: Tr.tr("Saved networks")
     isSubPage: true
 
     Component.onCompleted: Nmcli.loadSavedConnections(() => {})
@@ -30,7 +32,7 @@ PageBase {
             first: true
             last: true
             placeholderIcon: "wifi_find"
-            placeholderText: qsTr("No saved networks")
+            placeholderText: Tr.tr("No saved networks")
 
             model: ScriptModel {
                 values: [...Nmcli.savedConnectionSsids].sort((a, b) => a.localeCompare(b))
@@ -71,7 +73,7 @@ PageBase {
 
                     MaterialIcon {
                         text: saved.ap ? Icons.getNetworkIcon(saved.ap.strength, !["", "none"].includes(Nmcli.savedSecurityFor(saved.modelData))) : "signal_wifi_off"
-                        color: saved.isActive ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                        color: saved.isActive ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                         fontStyle: Tokens.font.icon.medium
                     }
 
@@ -91,14 +93,15 @@ PageBase {
                             text: {
                                 let security;
                                 if (saved.ap)
-                                    security = saved.ap.security || qsTr("Open");
+                                    security = saved.ap.security || Tr.trCtx("Open", "wifi security type");
                                 else
-                                    security = Nmcli.securityLabel(Nmcli.savedSecurityFor(saved.modelData)) || qsTr("Unknown");
+                                    security = Nmcli.securityLabel(Nmcli.savedSecurityFor(saved.modelData)) || Tr.trCtx("Unknown", "unknown wifi security");
                                 if (saved.isActive)
-                                    return qsTr("Connected • %1").arg(security);
+                                    // TRANSLATORS: %1 = security type
+                                    return Tr.trCtx("Connected • %1", "network connected with security").arg(security);
                                 return security;
                             }
-                            color: saved.isActive ? Colours.palette.m3primary : Colours.palette.m3outline
+                            color: saved.isActive ? Colours.palette.primary : Colours.palette.outline
                             font: Tokens.font.label.small
                             elide: Text.ElideRight
                         }
@@ -106,7 +109,7 @@ PageBase {
 
                     MaterialIcon {
                         text: "chevron_right"
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         fontStyle: Tokens.font.icon.medium
                     }
                 }

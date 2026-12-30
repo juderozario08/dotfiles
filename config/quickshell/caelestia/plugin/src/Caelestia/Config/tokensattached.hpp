@@ -5,10 +5,9 @@
 #include <qquickattachedpropertypropagator.h>
 
 #include "anim.hpp"
-#include "font.hpp"
 #include "rootnodes.hpp"
 
-namespace caelestia::config {
+namespace caelestia::shell::config {
 
 class Tokens : public QQuickAttachedPropertyPropagator, public QQmlParserStatus {
     Q_OBJECT
@@ -18,13 +17,14 @@ class Tokens : public QQuickAttachedPropertyPropagator, public QQmlParserStatus 
     QML_ATTACHED(Tokens)
 
     Q_PROPERTY(QString screen READ screen WRITE inheritScreen NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::AppearanceRounding* rounding READ rounding NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::AppearanceSpacing* spacing READ spacing NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::AppearancePadding* padding READ padding NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::AppearanceTransparency* transparency READ transparency NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::SizeTokens* sizes READ sizes NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::FontTokens* font READ font NOTIFY sourceChanged)
-    Q_PROPERTY(const caelestia::config::AnimTokens* anim READ anim NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::AppearanceRounding* rounding READ rounding NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::AppearanceSpacing* spacing READ spacing NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::AppearancePadding* padding READ padding NOTIFY sourceChanged)
+    Q_PROPERTY(
+        const caelestia::shell::config::AppearanceTransparency* transparency READ transparency NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::SizeTokens* sizes READ sizes NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::FontTokens* font READ font NOTIFY sourceChanged)
+    Q_PROPERTY(const caelestia::shell::config::AnimTokens* anim READ anim CONSTANT)
 
 public:
     explicit Tokens(QObject* parent = nullptr);
@@ -35,15 +35,18 @@ public:
     [[nodiscard]] const AppearanceRounding* rounding() const;
     [[nodiscard]] const AppearanceSpacing* spacing() const;
     [[nodiscard]] const AppearancePadding* padding() const;
-    [[nodiscard]] const AppearanceTransparency* transparency() const;
+    [[nodiscard]] static const AppearanceTransparency* transparency();
 
     [[nodiscard]] const SizeTokens* sizes() const;
     [[nodiscard]] const FontTokens* font() const;
-    [[nodiscard]] const AnimTokens* anim() const;
+    [[nodiscard]] static const AnimTokens* anim();
 
-    [[nodiscard]] Q_INVOKABLE static TokensRoot* forScreen(const QString& screen);
+    [[nodiscard]] Q_INVOKABLE static caelestia::shell::config::TokensRoot* forScreen(const QString& screen);
 
     static Tokens* qmlAttachedProperties(QObject* object);
+
+    void classBegin() override;
+    void componentComplete() override;
 
 signals:
     void sourceChanged();
@@ -53,19 +56,12 @@ protected:
         QQuickAttachedPropertyPropagator* newParent, QQuickAttachedPropertyPropagator* oldParent) override;
 
 private:
-    void classBegin() override;
-    void componentComplete() override;
-
     void propagateScreen();
-    void bindAnim();
-    void bindFont();
 
     bool m_complete = false;
     QString m_screen;
     ConfigRoot* m_config = nullptr;
     TokensRoot* m_tokens = nullptr;
-    FontTokens* m_font = nullptr;
-    AnimTokens* m_anim = nullptr;
 };
 
-} // namespace caelestia::config
+} // namespace caelestia::shell::config

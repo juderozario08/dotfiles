@@ -19,6 +19,18 @@
 
 set -uo pipefail
 
+# Newest quickshell log of an instance running the caelestia config (other qs instances, e.g.
+# test runs from another directory, are ignored).
+newest_shell_log() {
+    local d
+    for d in $(command ls -td "/run/user/$UID/quickshell/by-id"/*/ 2>/dev/null); do
+        if [[ -f $d/log.qslog ]] && head -1 "$d/log.log" 2>/dev/null | grep -q '/quickshell/caelestia/shell.qml"'; then
+            echo "$d/log.qslog"
+            return
+        fi
+    done
+}
+
 # Order matters: dependencies first.
 AUR_PKGS=(libcava qt6-m3shapes-git quickshell-git caelestia-shell)
 PATCH_DIR=/usr/local/share/caelestia-doctor/patches
@@ -70,6 +82,17 @@ for patch in "$PATCH_DIR"/*.sh; do
         add_broken "$pkg" "installed without local patch $(basename "$patch")"
 done
 
+# 4. The shell config itself failing to load (e.g. a plugin API change the checks above
+#    can't see). Only the newest log of this user's caelestia instances is looked at.
+config_error=""
+if ((EUID != 0)) && [[ -z ${DOCTOR_SKIP_CONFIG:-} ]] && command -v qs &>/dev/null; then
+    newest=$(newest_shell_log)
+    if [[ -n $newest ]] && qs log "$newest" 2>/dev/null | grep -q "Failed to load configuration"; then
+        config_error=$(qs log "$newest" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' |
+            grep -A8 "Failed to load configuration" | grep "caused by" | tail -1 | sed 's/^ *ERROR: *//')
+    fi
+fi
+
 # Keep rebuild order stable.
 ordered=()
 for p in "${AUR_PKGS[@]}"; do
@@ -77,8 +100,13 @@ for p in "${AUR_PKGS[@]}"; do
 done
 
 report() {
+    if [[ -n $config_error ]]; then
+        printf '\e[1;31m==> The Caelestia shell config failed to load last time it started:\e[0m\n'
+        printf '    %s\n' "$config_error"
+        echo "    (Not something a rebuild fixes: the config and the installed plugin disagree.)"
+    fi
     if ((${#ordered[@]} == 0)); then
-        echo "caelestia-doctor: all good."
+        [[ -z $config_error ]] && echo "caelestia-doctor: all good."
         return
     fi
     printf '\e[1;31m==> Caelestia shell is BROKEN by this upgrade.\e[0m\n'
@@ -135,7 +163,7 @@ build_from_aur() {   # helper pkg
 case "$mode" in
     check)
         report
-        ((${#ordered[@]} == 0))
+        ((${#ordered[@]} == 0)) && [[ -z $config_error ]]
         ;;
     hook)
         ((${#ordered[@]} == 0)) || report
@@ -146,7 +174,7 @@ case "$mode" in
             notify-send -u critical -a caelestia-doctor "Caelestia shell is broken" \
                 "Needs rebuild: ${ordered[*]}. Run: caelestia-doctor --fix"
         fi
-        exec caelestia shell
+        exec qs -c caelestia -n
         ;;
     after-update)
         ((${#ordered[@]} == 0)) && exit 0
@@ -178,18 +206,28 @@ case "$mode" in
             fi
         done
         echo "==> Re-checking..."
-        "$0" check || exit 1
+        # Packages only: the config-load check would still see the pre-restart log.
+        DOCTOR_SKIP_CONFIG=1 "$0" check || exit 1
         if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
             echo "==> Restarting Caelestia shell"
             pkill -x qs 2>/dev/null; pkill -x quickshell 2>/dev/null
-            setsid -f caelestia shell >/dev/null 2>&1
+            setsid -f qs -c caelestia -n >/dev/null 2>&1
             # Make sure it actually came back up rather than crashing on start.
             sleep 8
-            if pgrep -x qs >/dev/null || pgrep -x quickshell >/dev/null; then
+            # quickshell keeps running even when the config fails to load, so check the log too.
+            newest=$(newest_shell_log)
+            if [[ -n $newest ]] && qs log "$newest" 2>/dev/null | grep -q "Failed to load configuration"; then
+                printf '\e[1;31m==> Packages rebuilt, but the shell config still fails to load:\e[0m\n' >&2
+                qs log "$newest" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep "caused by" | tail -1 >&2
+                command -v notify-send &>/dev/null &&
+                    notify-send -u critical -a caelestia-doctor "Caelestia shell config fails to load" \
+                        "Run caelestia-doctor for details."
+                exit 1
+            elif pgrep -x qs >/dev/null || pgrep -x quickshell >/dev/null; then
                 printf '\e[1;32m==> Caelestia shell is running again.\e[0m\n'
             else
                 printf '\e[1;31m==> Caelestia shell did not stay up after the rebuild.\e[0m\n' >&2
-                echo "    See the newest report in ~/.cache/quickshell/crashes/ or run: caelestia shell" >&2
+                echo "    See the newest report in ~/.cache/quickshell/crashes/ or run: qs -c caelestia -n" >&2
                 command -v notify-send &>/dev/null &&
                     notify-send -u critical -a caelestia-doctor "Caelestia shell failed to start" \
                         "Rebuilt ${ordered[*]} but the shell is not running."
@@ -198,5 +236,5 @@ case "$mode" in
         fi
         ;;
     *)
-        sed -n '2,19p' "$0"; exit 2 ;;
+        sed -n '2,/^$/p' "$0" | sed '$d'; exit 2 ;;
 esac

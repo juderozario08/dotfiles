@@ -1,6 +1,6 @@
 #include "buttonrow.hpp"
 
-namespace caelestia::components {
+namespace caelestia::shell::components {
 
 ButtonRow::ButtonRow(QQuickItem* parent)
     : QQuickItem(parent)
@@ -26,16 +26,13 @@ void ButtonRow::setSpacing(qreal spacing) {
 
 void ButtonRow::itemChange(QQuickItem::ItemChange change, const QQuickItem::ItemChangeData& data) {
     if (change == QQuickItem::ItemChildAddedChange) {
-        auto* const child = data.item;
+        const auto* child = data.item;
         QObject::connect(child, &QQuickItem::implicitWidthChanged, this, &ButtonRow::invalidate);
         QObject::connect(child, &QQuickItem::implicitHeightChanged, this, &ButtonRow::invalidate);
         QObject::connect(child, &QQuickItem::visibleChanged, this, &ButtonRow::invalidate);
 
-        const auto* childMeta = child->metaObject();
-        const auto morphSignalIdx = childMeta->indexOfSignal("shapeMorphExpansionChanged()");
-        if (morphSignalIdx != -1)
-            QObject::connect(child, childMeta->method(morphSignalIdx), this,
-                metaObject()->method(metaObject()->indexOfSlot("invalidate()")));
+        connectOptionalSignal(child, "shapeMorphExpansionChanged()");
+        connectOptionalSignal(child, "ignoreLayoutChanged()");
 
         invalidate();
     } else if (change == QQuickItem::ItemChildRemovedChange) {
@@ -63,7 +60,7 @@ void ButtonRow::relayout() {
 
     QList<QQuickItem*> validChildren;
     for (auto* const child : allChildren) {
-        if (child->isVisible() && !child->inherits("QQuickRepeater"))
+        if (child->isVisible() && !child->inherits("QQuickRepeater") && !child->property("ignoreLayout").toBool())
             validChildren.append(child);
     }
     const auto nChildren = validChildren.size();
@@ -73,7 +70,7 @@ void ButtonRow::relayout() {
     qreal unreservedWidth = 0;
     int fillWidthCount = 0;
     qreal maxHeight = 0;
-    for (auto* const child : validChildren) {
+    for (const auto* child : validChildren) {
         maxHeight = qMax(maxHeight, child->implicitHeight());
 
         const auto prop = child->property("fillWidth");
@@ -95,7 +92,7 @@ void ButtonRow::relayout() {
 
     QList<qreal> baseWidths;
     baseWidths.reserve(nChildren);
-    for (auto* const child : validChildren)
+    for (const auto* child : validChildren)
         baseWidths.append(child->property("fillWidth").toBool() ? widthPerItem : child->implicitWidth());
 
     qreal accX = 0;
@@ -125,8 +122,16 @@ void ButtonRow::relayout() {
     setImplicitHeight(maxHeight);
 }
 
+void ButtonRow::connectOptionalSignal(const QQuickItem* child, const char* signature) {
+    const auto* childMeta = child->metaObject();
+    const auto signalIdx = childMeta->indexOfSignal(signature);
+    if (signalIdx != -1)
+        QObject::connect(
+            child, childMeta->method(signalIdx), this, metaObject()->method(metaObject()->indexOfSlot("invalidate()")));
+}
+
 qreal ButtonRow::getMorphExpansion(const QQuickItem* item) {
     return item->property("shapeMorphExpansion").toReal();
 }
 
-} // namespace caelestia::components
+} // namespace caelestia::shell::components

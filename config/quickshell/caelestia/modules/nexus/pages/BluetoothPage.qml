@@ -5,19 +5,20 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 import Caelestia.Config
+import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
-import qs.services
 import qs.utils
 import qs.modules.nexus.common
 
 PageBase {
     id: root
 
-    readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter // qmllint disable unresolved-type
+    readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
     readonly property bool btEnabled: adapter?.enabled ?? false
 
-    title: qsTr("Connected devices")
+    title: Tr.tr("Connected devices")
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -27,7 +28,7 @@ PageBase {
 
         ToggleRow {
             first: true
-            text: qsTr("Bluetooth")
+            text: Tr.tr("Bluetooth")
             font: Tokens.font.body.medium
             horizontalPadding: Tokens.padding.largeIncreased
             checked: root.btEnabled
@@ -42,18 +43,18 @@ PageBase {
 
             showList: root.btEnabled
             placeholderIcon: root.btEnabled ? "devices_other" : "bluetooth_disabled"
-            placeholderText: root.btEnabled ? qsTr("No saved devices") : qsTr("Bluetooth disabled")
+            placeholderText: root.btEnabled ? Tr.tr("No saved devices") : Tr.tr("Bluetooth disabled")
 
             model: ScriptModel {
-                values: Bluetooth.devices.values.filter(d => d.bonded).sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name)) // qmllint disable unresolved-type
+                values: Bluetooth.devices.values.filter(d => d.paired || (d.connected && !d.pairing)).sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name) || a.address.localeCompare(b.address))
             }
 
             delegate: StyledRect {
                 id: device
 
                 required property BluetoothDevice modelData
-                readonly property bool connected: modelData && modelData.state === BluetoothDeviceState.Connected // qmllint disable unresolved-type
-                readonly property bool loading: modelData && (modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting) // qmllint disable unresolved-type
+                readonly property bool connected: modelData && modelData.state === BluetoothDeviceState.Connected
+                readonly property bool loading: modelData && (modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
                 property real textOpacity: loading ? 0.5 : 1
 
                 anchors.left: savedList.list.contentItem.left
@@ -90,14 +91,14 @@ PageBase {
                         implicitWidth: implicitHeight
                         implicitHeight: deviceIcon.implicitHeight + Tokens.padding.small * 2
                         radius: Tokens.rounding.full
-                        color: device.connected ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
+                        color: device.connected ? Colours.palette.primary : Colours.palette.secondaryContainer
 
                         MaterialIcon {
                             id: deviceIcon
 
                             anchors.centerIn: parent
                             text: Icons.getBluetoothIcon(device.modelData?.icon ?? "")
-                            color: device.connected ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+                            color: device.connected ? Colours.palette.onPrimary : Colours.palette.onSecondaryContainer
                             fontStyle: Tokens.font.icon.medium
                             fill: device.connected ? 1 : 0
                             opacity: device.textOpacity
@@ -115,15 +116,29 @@ PageBase {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: device.modelData?.name ?? qsTr("Unknown")
+                            text: device.modelData?.name ?? Tr.trCtx("Unknown", "unknown bluetooth device")
                             font: Tokens.font.body.small
                             elide: Text.ElideRight
                         }
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: device.connected ? qsTr("Connected%1").arg(device.modelData?.batteryAvailable ? " • " + Math.round(device.modelData.battery * 100) + "%" : "") : qsTr("Saved")
-                            color: Colours.palette.m3outline
+                            text: {
+                                const m = device.modelData;
+                                if (!m)
+                                    return "";
+                                if (m.state === BluetoothDeviceState.Connecting)
+                                    return Tr.trCtx("Connecting...", "bluetooth device state");
+                                if (m.state === BluetoothDeviceState.Disconnecting)
+                                    return Tr.trCtx("Disconnecting...", "bluetooth device state");
+                                if (!device.connected)
+                                    return Tr.trCtx("Saved", "bluetooth device state");
+                                if (m.batteryAvailable)
+                                    // TRANSLATORS: %1 = battery level, already formatted as a percentage
+                                    return Tr.trCtx("Connected • %1", "bluetooth device state with battery").arg(Strings.percentOne(m.battery));
+                                return Tr.trCtx("Connected", "bluetooth device state");
+                            }
+                            color: Colours.palette.outline
                             font: Tokens.font.label.small
                             elide: Text.ElideRight
                             animate: true
@@ -145,7 +160,7 @@ PageBase {
                                     icon: "settings"
                                     type: IconButton.Text
                                     padding: Tokens.padding.small
-                                    inactiveOnColour: device.connected ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                                    inactiveOnColour: device.connected ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                                     label.fill: 0
 
                                     onClicked: {
@@ -171,7 +186,7 @@ PageBase {
         RowButton {
             last: true
             icon: "add"
-            text: qsTr("Pair new device")
+            text: Tr.tr("Pair new device")
             disabled: !root.btEnabled
             onClicked: root.nState.openSubPage(2)
         }
@@ -180,8 +195,9 @@ PageBase {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
 
             first: true
-            text: qsTr("Discoverable")
-            subtext: qsTr("Allow nearby devices to find this one")
+            // TRANSLATORS: adjective: other devices can find this computer
+            text: Tr.trCtx("Discoverable", "bluetooth setting")
+            subtext: Tr.tr("Allow nearby devices to find this one")
             disabled: !root.btEnabled
             checked: root.adapter?.discoverable ?? false
             onToggled: {
@@ -196,8 +212,9 @@ PageBase {
 
         ToggleRow {
             last: true
-            text: qsTr("Pairable")
-            subtext: qsTr("Allow nearby devices to pair with this one")
+            // TRANSLATORS: adjective: other devices are allowed to pair with this computer
+            text: Tr.trCtx("Pairable", "bluetooth setting")
+            subtext: Tr.tr("Allow nearby devices to pair with this one")
             disabled: !root.btEnabled
             checked: root.adapter?.pairable ?? false
             onToggled: {
